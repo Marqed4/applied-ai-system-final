@@ -1,0 +1,99 @@
+PRESENTATION DIRECTIONS (5-7 minutes)
+Study Notes RAG Bot
+
+Record with a terminal visible, plus README.md and system_diagram.md open in tabs to
+reference on screen. Run every command live, do not paste pre-canned output, actually
+seeing it run (including the guardrail refusing) is the point.
+
+------------------------------------------------------------------------------
+0:00 - 0:45  INTRO + ORIGINAL PROJECT (fills rubric item: base project identification)
+------------------------------------------------------------------------------
+- Say what this is: "Study Notes RAG Bot, a CLI study assistant."
+- Name your Modules 1-3 project and give the 2-3 sentence summary from the top of
+  README.md ("Original project" section). Fill that section in before recording if
+  you have not already, this is a required rubric item worth 3 points.
+- One sentence on why you extended it this way (RAG grounds answers in real notes
+  instead of the model's general knowledge).
+
+------------------------------------------------------------------------------
+0:45 - 2:00  ARCHITECTURE (fills rubric item: system diagram)
+------------------------------------------------------------------------------
+- Open system_diagram.md, show the rendered Mermaid diagram (or walk the source if
+  not rendered).
+- Point at three things while talking:
+  1. Ingest path: notes/*.md -> chunk -> embed -> store/index.json
+  2. Online query path: question -> embed -> retrieve -> GUARDRAIL -> generate -> answer
+  3. The guardrail box specifically: "if retrieval similarity is too low, it returns
+     'not found' WITHOUT calling the generator at all, this is a code-level check, not
+     just a prompt instruction."
+
+------------------------------------------------------------------------------
+2:00 - 4:30  LIVE DEMO (fills rubric item: functional end-to-end demonstration)
+------------------------------------------------------------------------------
+Run these commands live, in this order, narrating what each one proves:
+
+1. python -m src.main ingest
+   Say: "This chunks and embeds both notes files, biology notes and a second,
+   unrelated US-government notes file, that's the RAG enhancement, multiple sources."
+
+2. python -m src.main ask "What are the two main stages of photosynthesis?"
+   Say: "Grounded answer, cites its sources at the bottom, sample_notes.md chunks."
+
+3. python -m src.main ask "What are the three branches of the US government?"
+   Say: "Same command, different question, now it correctly pulls from the OTHER
+   notes file, us_constitution.md, proving retrieval actually discriminates between
+   sources instead of just returning whatever's closest."
+
+4. python -m src.main ask "What is the capital of France?"
+   Say: "Out-of-scope question, not in either notes file. Watch, it refuses instead
+   of guessing." (This is the guardrail, call it out explicitly.)
+
+5. python -m src.main ask "What are the two main stages of photosynthesis?" --style socratic
+   Say: "Same question as #2, but with a specialization flag, few-shot prompting
+   makes it answer as a guiding question instead of stating the fact directly, no
+   fine-tuning involved, just prompt examples." Compare side by side with #2's output.
+
+6. python -m src.main study "cellular respiration"
+   Say: "This is the agentic feature, it's not one-shot Q&A. It plans 3 sub-questions
+   about the topic, answers each one through the same grounded retrieval pipeline,
+   then synthesizes a combined summary. All three steps get logged to
+   ai_interactions.md as a committed trace." Open ai_interactions.md briefly after
+   this command finishes and scroll to the new entry at the bottom.
+
+------------------------------------------------------------------------------
+4:30 - 6:00  RELIABILITY / GUARDRAILS (fills rubric item: reliability/evaluation component)
+------------------------------------------------------------------------------
+- python -m src.eval
+  Say: "This is the automated reliability harness, it re-runs a fixed set of test
+  questions through the exact same pipeline the CLI uses, checks that answers are
+  grounded in the right sources AND consistent across repeated runs."
+- Point at the pass/fail printout in the terminal, then open
+  eval/reliability_report.json briefly to show the machine-readable version.
+- If quota allows a clean run, narrate the pass count. If you hit the Gemini
+  free-tier daily quota (20 requests/day) live on camera, that's fine, say so:
+  "this is actually a good demonstration of the guardrail working, watch, it logs
+  the error and returns a safe message instead of crashing" and show logs/app.log.
+
+------------------------------------------------------------------------------
+6:00 - 7:00  REFLECTION (fills rubric item: AI collaboration reflection)
+------------------------------------------------------------------------------
+Talk through, do not read verbatim, model_card.md has the full written version:
+- One thing Claude got right: recommending a plain JSON + numpy vector store instead
+  of a heavier dependency, this avoided a real numpy build failure encountered under
+  Python 3.14.
+- One thing Claude got wrong: it first used a nonexistent embedding model name
+  (text-embedding-004), which 404'd on every call until caught by actually running
+  the ingest step and fixed to gemini-embedding-001.
+- One system limitation: the similarity threshold guardrail is a single hardcoded
+  number (0.5) that hasn't been validated against notes written in other styles or
+  vocabularies, it could misfire in either direction on real-world notes.
+- Close with the portfolio reflection line from README.md's Portfolio section (verify
+  before you trust, the interesting failures show up at runtime, not in code review).
+
+------------------------------------------------------------------------------
+AFTER RECORDING
+------------------------------------------------------------------------------
+- Upload the video wherever your course submission asks for it.
+- Submit the GitHub link: https://github.com/Marqed4/applied-ai-system-final
+- Double check README.md's "Original project" section is filled in (not still
+  marked TODO) before you submit, since that's a required, gradable section.

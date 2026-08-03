@@ -1,0 +1,23 @@
+[
+  {
+    "question": "What are the two main stages of photosynthesis?",
+    "expect_keywords": ["light-dependent", "calvin"]
+  },
+  {
+    "question": "Where does cellular respiration occur in the cell?",
+    "expect_keywords": ["mitochondria"]
+  },
+  {
+    "question": "What model describes the structure of the cell membrane?",
+    "expect_keywords": ["fluid mosaic"]
+  },
+  {
+    "question": "What is the capital of France?",
+    "expect_keywords": [],
+    "expect_not_found": true
+  },
+  {
+    "question": "What are the three branches of the US government?",
+    "expect_keywords": ["legislative", "executive", "judicial"]
+  }
+]
